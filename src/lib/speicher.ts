@@ -176,7 +176,9 @@ export function exportieren(): string {
  * "zusammenfuehren" ergänzt nur Einträge, die es noch nicht gibt.
  */
 export function importieren(json: string, modus: "ersetzen" | "zusammenfuehren") {
-  const neu = normalisieren(JSON.parse(json));
+  const roh = JSON.parse(json);
+  if (!roh || !Array.isArray(roh.artikel)) throw new Error("Keine gültige Sicherung");
+  const neu = normalisieren(roh);
   if (modus === "ersetzen") {
     speichern(neu);
     return;

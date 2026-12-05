@@ -14,7 +14,8 @@ const MEINUNG =
   /\b(ich finde|ich denke|ich glaube|ich meine|meiner meinung|meines erachtens|meiner ansicht|leider|zum glück|zum glück|hoffentlich|ich bin der meinung|ich persönlich)\b/gi;
 
 function ersterSatz(text: string) {
-  return text.trim().split(/(?<=[.!?])\s+/)[0] ?? "";
+  // Satzende nur nach Wörtern (nicht nach "3." oder "z. B.") und vor einem Großbuchstaben
+  return text.trim().split(/(?<=\p{L}{2}[.!?]|[!?])\s+(?=[\p{Lu}„"])/u)[0] ?? "";
 }
 
 function enthaelt(satz: string, wert: string) {

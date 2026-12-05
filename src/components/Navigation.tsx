@@ -4,12 +4,21 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cx } from "./ui";
 
+// Schlichte Linien-Symbole (24×24)
+const PFADE: Record<string, string> = {
+  "/": "M4 5h13a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3V5Zm4 4h8M8 12h8M8 15h5",
+  "/neu": "M12 5v14M5 12h14",
+  "/wortschatz": "M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4V4Zm4 5h6M9 13h4",
+  "/fortschritt": "M4 19h16M6 15l4-4 3 3 5-6",
+  "/einstellungen": "M5 7h14M5 12h14M5 17h14M9 5v4M15 10v4M8 15v4",
+};
+
 const LINKS = [
-  { href: "/", text: "Texte", symbol: "📰" },
-  { href: "/neu", text: "Neu", symbol: "＋" },
-  { href: "/wortschatz", text: "Wortschatz", symbol: "📚" },
-  { href: "/fortschritt", text: "Fortschritt", symbol: "📈" },
-  { href: "/einstellungen", text: "Einstellungen", symbol: "⚙︎" },
+  { href: "/", text: "Texte" },
+  { href: "/neu", text: "Neu" },
+  { href: "/wortschatz", text: "Wortschatz" },
+  { href: "/fortschritt", text: "Fortschritt" },
+  { href: "/einstellungen", text: "Einstellungen" },
 ];
 
 export function Navigation() {
@@ -59,9 +68,18 @@ export function Navigation() {
                 aktiv(l.href) ? "font-medium text-akzent" : "text-grau",
               )}
             >
-              <span aria-hidden className="text-lg leading-none">
-                {l.symbol}
-              </span>
+              <svg
+                aria-hidden
+                viewBox="0 0 24 24"
+                className="size-6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.75}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d={PFADE[l.href]} />
+              </svg>
               {l.text === "Einstellungen" ? "Mehr" : l.text}
             </Link>
           ))}

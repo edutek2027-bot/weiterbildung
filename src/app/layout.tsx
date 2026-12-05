@@ -21,6 +21,7 @@ export const metadata: Metadata = {
   description:
     "Mit Zeitungsartikeln Deutsch von B2 Richtung C1 verbessern: lesen, verstehen, Wortschatz, zusammenfassen und ausführliche KI-Korrektur.",
   applicationName: "Zeitungsdeutsch",
+  icons: { icon: "/icons/icon.svg", apple: "/icons/apple-touch-icon.png" },
   appleWebApp: { capable: true, title: "Zeitungsdeutsch", statusBarStyle: "default" },
 };
 

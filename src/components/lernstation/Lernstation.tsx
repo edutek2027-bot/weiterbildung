@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDaten } from "@/lib/speicher";
 import { startSchritt, type Schritt } from "@/lib/status";
 import { Abzeichen, cx, Hinweis, KnopfLink } from "../ui";
@@ -38,6 +38,19 @@ function Station({ artikelId }: { artikelId: string }) {
   const a = artikel.find((x) => x.id === artikelId)!;
   const [schritt, setSchritt] = useState<Schritt>(() => startSchritt(a));
   const hatFassung = a.fassungen.length > 0;
+  const leiste = useRef<HTMLElement>(null);
+
+  // Am Handy: aktiven Schritt in der Leiste sichtbar machen (nur waagrecht scrollen)
+  useEffect(() => {
+    const nav = leiste.current;
+    const aktiv = nav?.querySelector<HTMLElement>('[aria-current="step"]');
+    if (nav && aktiv) {
+      nav.scrollTo({
+        left: aktiv.offsetLeft - nav.clientWidth / 2 + aktiv.clientWidth / 2,
+        behavior: "smooth",
+      });
+    }
+  }, [schritt]);
 
   const SCHRITTE: { id: Schritt; name: string; gesperrt?: boolean }[] = [
     { id: "lesen", name: "Lesen" },
@@ -65,7 +78,7 @@ function Station({ artikelId }: { artikelId: string }) {
       </header>
 
       {/* Schritt-Leiste */}
-      <nav aria-label="Lernschritte" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+      <nav ref={leiste} aria-label="Lernschritte" className="relative -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
         <ol className="flex min-w-max gap-1 rounded-xl border border-linie bg-karte p-1">
           {SCHRITTE.map((s, i) => (
             <li key={s.id} className="flex-1">
