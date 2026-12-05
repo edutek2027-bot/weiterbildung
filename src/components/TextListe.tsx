@@ -4,7 +4,7 @@ import Link from "next/link";
 import { artikelLoeschen, useDaten } from "@/lib/speicher";
 import { artikelStatus, letztesNiveau } from "@/lib/status";
 import { datumKurz } from "@/lib/text";
-import { Abzeichen, Karte, KnopfLink } from "./ui";
+import { Abzeichen, BestaetigenKnopf, Karte, KnopfLink } from "./ui";
 
 export function TextListe() {
   const { artikel } = useDaten();
@@ -51,16 +51,14 @@ export function TextListe() {
                     {niveau && <Abzeichen art="akzent">Niveau {niveau}</Abzeichen>}
                   </div>
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (confirm(`„${a.titel || "Ohne Titel"}“ mit allen Fassungen löschen?`))
-                      artikelLoeschen(a.id);
-                  }}
-                  className="self-end text-xs text-grau hover:text-fehler sm:self-center"
+                <BestaetigenKnopf
+                  variante="leise"
+                  className="self-end !text-grau sm:self-center"
+                  frage="Mit allen Fassungen löschen?"
+                  onJa={() => artikelLoeschen(a.id)}
                 >
                   Löschen
-                </button>
+                </BestaetigenKnopf>
               </Karte>
             </li>
           );

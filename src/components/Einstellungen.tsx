@@ -2,41 +2,47 @@
 
 import { useRef, useState } from "react";
 import { NIVEAUS } from "@/lib/schemas";
+import { dateiAnbieten } from "@/lib/plattform";
 import {
   allesLoeschen,
   einstellungenAendern,
   exportieren,
   importieren,
   useDaten,
+  useSpeicherOrt,
 } from "@/lib/speicher";
 import { UEBUNGSTYPEN } from "@/lib/typen";
-import { cx, Hinweis, Karte, Knopf } from "./ui";
+import { BestaetigenKnopf, cx, Hinweis, Karte, Knopf } from "./ui";
 
 export function Einstellungen() {
   const { einstellungen, artikel, vokabeln } = useDaten();
   const datei = useRef<HTMLInputElement>(null);
   const [meldung, setMeldung] = useState<{ art: "gut" | "fehler"; text: string } | null>(null);
+  const [exportMeldung, setExportMeldung] = useState<{ art: "gut" | "fehler"; text: string } | null>(
+    null,
+  );
+  const [eingefuegt, setEingefuegt] = useState("");
+  const ort = useSpeicherOrt();
   const [modus, setModus] = useState<"zusammenfuehren" | "ersetzen">("zusammenfuehren");
 
-  function herunterladen() {
-    const blob = new Blob([exportieren()], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `zeitungsdeutsch-sicherung-${new Date().toISOString().slice(0, 10)}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
+  async function herunterladen() {
+    const heute = new Date().toLocaleDateString("sv"); // JJJJ-MM-TT, lokales Datum
+    const ergebnis = await dateiAnbieten(`zeitungsdeutsch-sicherung-${heute}.json`, exportieren());
+    setExportMeldung(
+      ergebnis === "gespeichert"
+        ? { art: "gut", text: "Sicherung gespeichert." }
+        : ergebnis === "kopiert"
+          ? {
+              art: "gut",
+              text: "Die Sicherung wurde in die Zwischenablage kopiert. Füge sie in eine Notiz oder Textdatei ein und bewahre sie auf.",
+            }
+          : { art: "fehler", text: "Die Sicherung konnte nicht gespeichert werden." },
+    );
   }
 
   async function hochladen(f: File) {
     try {
-      const text = await f.text();
-      if (
-        modus === "ersetzen" &&
-        !confirm("Alle aktuellen Daten in diesem Browser werden durch die Sicherung ersetzt. Fortfahren?")
-      )
-        return;
-      importieren(text, modus);
+      importieren(await f.text(), modus);
       setMeldung({ art: "gut", text: "Sicherung erfolgreich importiert." });
     } catch {
       setMeldung({ art: "fehler", text: "Diese Datei ist keine gültige Zeitungsdeutsch-Sicherung." });
@@ -73,11 +79,16 @@ export function Einstellungen() {
       <Karte className="space-y-3">
         <h2 className="text-lg font-semibold">Daten sichern</h2>
         <p className="text-sm text-grau">
-          Alle Texte, Fassungen, Korrekturen und Vokabeln ({artikel.length} Texte, {vokabeln.length}{" "}
-          Vokabeln) sind nur in diesem Browser gespeichert. Lade regelmäßig eine Sicherung herunter
-          – damit kannst du auch auf ein anderes Gerät umziehen.
+          {artikel.length} Texte und {vokabeln.length} Vokabeln{" "}
+          {ort === "konto"
+            ? "sind in deinem Claude-Konto gespeichert und auf allen deinen Geräten verfügbar."
+            : ort === "browser"
+              ? "sind nur in diesem Browser gespeichert."
+              : "sind nur vorübergehend gespeichert und gehen beim Schließen verloren!"}{" "}
+          Lade trotzdem ab und zu eine Sicherung herunter – damit kannst du auch umziehen.
         </p>
         <Knopf onClick={herunterladen}>Sicherung herunterladen (JSON)</Knopf>
+        {exportMeldung && <Hinweis art={exportMeldung.art}>{exportMeldung.text}</Hinweis>}
       </Karte>
 
       <Karte className="space-y-3">
@@ -115,6 +126,30 @@ export function Einstellungen() {
           className="block text-sm file:mr-3 file:rounded-lg file:border file:border-linie file:bg-karte file:px-3 file:py-2 file:text-sm"
           onChange={(e) => e.target.files?.[0] && hochladen(e.target.files[0])}
         />
+        <details className="text-sm">
+          <summary className="cursor-pointer text-akzent">Oder: Sicherungstext einfügen</summary>
+          <textarea
+            className="mt-2 min-h-28 w-full rounded-lg border border-linie bg-karte p-2 font-mono text-xs"
+            value={eingefuegt}
+            onChange={(e) => setEingefuegt(e.target.value)}
+            placeholder='{"version":1, …}'
+          />
+          <Knopf
+            variante="sekundaer"
+            disabled={!eingefuegt.trim()}
+            onClick={() => {
+              try {
+                importieren(eingefuegt, modus);
+                setEingefuegt("");
+                setMeldung({ art: "gut", text: "Sicherung erfolgreich importiert." });
+              } catch {
+                setMeldung({ art: "fehler", text: "Dieser Text ist keine gültige Zeitungsdeutsch-Sicherung." });
+              }
+            }}
+          >
+            Importieren
+          </Knopf>
+        </details>
         {meldung && <Hinweis art={meldung.art}>{meldung.text}</Hinweis>}
       </Karte>
 
@@ -134,14 +169,13 @@ export function Einstellungen() {
       <Karte className="space-y-3">
         <h2 className="text-lg font-semibold">Alle Daten löschen</h2>
         <p className="text-sm text-grau">Löscht alles in diesem Browser. Lade vorher eine Sicherung herunter.</p>
-        <Knopf
-          variante="gefahr"
-          onClick={() => {
-            if (confirm("Wirklich ALLE Texte, Korrekturen und Vokabeln löschen?")) allesLoeschen();
-          }}
+        <BestaetigenKnopf
+          frage="Wirklich ALLE Texte, Korrekturen und Vokabeln löschen?"
+          jaText="Ja, alles löschen"
+          onJa={allesLoeschen}
         >
           Alles löschen
-        </Knopf>
+        </BestaetigenKnopf>
       </Karte>
     </div>
   );

@@ -1,0 +1,9 @@
+@import "../src/app/globals.css";
+@source "../src";
+@source "./";
+
+:root {
+  --font-geist-sans: "Geist";
+  --font-serif-artikel: "Source Serif 4";
+  color-scheme: light;
+}

@@ -1,15 +1,13 @@
 "use client";
 
 /**
- * Speicherschicht: alle Daten liegen im Browser (localStorage).
- *
- * Wenn später eine Datenbank dazukommt (Lehrkraft-Ansicht), wird nur diese
- * Datei ausgetauscht – die Seiten verwenden ausschließlich die Funktionen hier.
+ * Speicherschicht: Alle Seiten lesen und ändern Daten nur über diese Datei.
+ * Wo die Daten dauerhaft liegen, entscheidet `persistenz.ts`
+ * (Web-App: Browser; Claude-Seite: Claude-Konto bzw. Browser).
  */
 import { useSyncExternalStore } from "react";
+import { persistenz, type SpeicherOrt } from "./persistenz";
 import type { Artikel, Daten, Einstellungen, Vokabel } from "./typen";
-
-const SCHLUESSEL = "zeitungsdeutsch:v1";
 
 const LEER: Daten = {
   version: 1,
@@ -19,17 +17,32 @@ const LEER: Daten = {
 };
 
 let cache: Daten | null = null;
+let bereit = !persistenz.spaeter;
+let gestartet = false;
 const zuhoerer = new Set<() => void>();
+const melden = () => zuhoerer.forEach((f) => f());
+
+function starten() {
+  if (gestartet || typeof window === "undefined") return;
+  gestartet = true;
+  persistenz.beobachten?.(
+    () => {
+      cache = normalisieren(persistenz.sofort());
+      melden();
+    },
+    melden,
+  );
+  persistenz.spaeter?.((roh) => {
+    if (roh) cache = normalisieren(roh);
+    bereit = true;
+    melden();
+  });
+}
 
 function laden(): Daten {
-  if (cache) return cache;
   if (typeof window === "undefined") return LEER;
-  try {
-    const roh = window.localStorage.getItem(SCHLUESSEL);
-    cache = roh ? normalisieren(JSON.parse(roh)) : LEER;
-  } catch {
-    cache = LEER;
-  }
+  starten();
+  cache ??= normalisieren(persistenz.sofort());
   return cache;
 }
 
@@ -44,39 +57,43 @@ function normalisieren(roh: unknown): Daten {
 }
 
 function speichern(neu: Daten) {
+  const alt = laden();
   cache = neu;
-  try {
-    window.localStorage.setItem(SCHLUESSEL, JSON.stringify(neu));
-  } catch {
-    alert(
-      "Speichern nicht möglich – der Browser-Speicher ist voll. Bitte exportiere deine Daten und lösche alte Texte.",
-    );
-  }
-  zuhoerer.forEach((f) => f());
+  persistenz.speichern(alt, neu);
+  melden();
 }
 
 function aendern(f: (d: Daten) => Daten) {
   speichern(f(laden()));
 }
 
-// Änderungen aus anderen Tabs übernehmen
-if (typeof window !== "undefined") {
-  window.addEventListener("storage", (e) => {
-    if (e.key === SCHLUESSEL) {
-      cache = null;
-      zuhoerer.forEach((f) => f());
-    }
-  });
-}
-
 function abonnieren(f: () => void) {
   zuhoerer.add(f);
-  return () => zuhoerer.delete(f);
+  return () => {
+    zuhoerer.delete(f);
+  };
 }
 
 /** React-Hook: liefert immer die aktuellen Daten. */
 export function useDaten(): Daten {
   return useSyncExternalStore(abonnieren, laden, () => LEER);
+}
+
+/** Sind die gespeicherten Daten fertig geladen? */
+export function useBereit(): boolean {
+  return useSyncExternalStore(
+    abonnieren,
+    () => {
+      laden();
+      return bereit;
+    },
+    () => false,
+  );
+}
+
+/** Wo werden die Daten gerade gespeichert? */
+export function useSpeicherOrt(): SpeicherOrt {
+  return useSyncExternalStore(abonnieren, () => persistenz.ort(), () => "browser" as const);
 }
 
 export function neueId(): string {

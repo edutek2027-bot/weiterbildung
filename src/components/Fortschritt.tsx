@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FEHLERTYP_NAMEN, FEHLERTYPEN, NIVEAUS, type Niveau } from "@/lib/schemas";
 import { useDaten } from "@/lib/speicher";
 import { datumKurz, datumLang } from "@/lib/text";
@@ -90,8 +90,18 @@ export function Fortschritt() {
 function NiveauVerlauf({ punkte }: { punkte: Punkt[] }) {
   const [aktiv, setAktiv] = useState<number | null>(null);
   const [tabelle, setTabelle] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const [B, setB] = useState(640);
 
-  const B = 640;
+  // In echter Breite zeichnen, damit die Schrift am Handy lesbar bleibt
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const beobachter = new ResizeObserver(() => setB(Math.max(260, el.clientWidth)));
+    beobachter.observe(el);
+    return () => beobachter.disconnect();
+  }, [tabelle]);
+
   const H = 220;
   const rand = { l: 36, r: 16, t: 16, b: 28 };
   const innenB = B - rand.l - rand.r;
@@ -134,10 +144,12 @@ function NiveauVerlauf({ punkte }: { punkte: Punkt[] }) {
           </tbody>
         </table>
       ) : (
-        <div className="relative">
+        <div className="relative" ref={box}>
           <svg
             viewBox={`0 0 ${B} ${H}`}
-            className="w-full"
+            width={B}
+            height={H}
+            className="block"
             role="img"
             aria-label={`Verlauf der Niveau-Einschätzungen, zuletzt ${punkte.at(-1)!.niveau}`}
             onMouseLeave={() => setAktiv(null)}

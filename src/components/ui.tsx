@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { ComponentProps, ReactNode } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 
 export function cx(...klassen: (string | false | null | undefined)[]) {
   return klassen.filter(Boolean).join(" ");
@@ -148,3 +148,49 @@ export function Feld({
 
 export const EINGABE =
   "w-full rounded-lg border border-linie bg-karte px-3 py-2.5 text-base focus:border-akzent focus:outline-none focus:ring-2 focus:ring-akzent/20";
+
+/**
+ * Knopf mit Rückfrage direkt auf der Seite (statt eines Browser-Dialogs,
+ * der in eingebetteten Seiten nicht funktioniert).
+ */
+export function BestaetigenKnopf({
+  children,
+  frage,
+  jaText = "Ja, löschen",
+  onJa,
+  variante = "gefahr",
+  className,
+}: {
+  children: ReactNode;
+  frage: string;
+  jaText?: string;
+  onJa: () => void;
+  variante?: Variante;
+  className?: string;
+}) {
+  const [offen, setOffen] = useState(false);
+  if (!offen) {
+    return (
+      <Knopf variante={variante} className={className} onClick={() => setOffen(true)}>
+        {children}
+      </Knopf>
+    );
+  }
+  return (
+    <div role="alertdialog" className="flex flex-wrap items-center gap-2 text-sm">
+      <span className="font-medium">{frage}</span>
+      <Knopf
+        variante="gefahr"
+        onClick={() => {
+          setOffen(false);
+          onJa();
+        }}
+      >
+        {jaText}
+      </Knopf>
+      <Knopf variante="leise" onClick={() => setOffen(false)}>
+        Abbrechen
+      </Knopf>
+    </div>
+  );
+}
