@@ -25,6 +25,11 @@ export const UEBUNGSTYPEN = {
 } as const;
 export type Uebungstyp = keyof typeof UEBUNGSTYPEN;
 
+export interface Antwort {
+  wert: boolean | string; // richtig/falsch oder Freitext
+  aufgeloest: boolean;
+}
+
 export interface Fassung {
   nr: number;
   text: string;
@@ -48,8 +53,8 @@ export interface Artikel {
   textNiveau: Niveau | null; // nur bei Übungstexten
 
   fragen: Frage[] | null;
-  /** Antworten der Person: Index → true/false oder Freitext */
-  antworten: Record<number, boolean | string>;
+  /** Antworten der Person zu den Fragen (Index → Antwort) */
+  antworten: Record<number, Antwort>;
   wortschatz: WortschatzEintrag[] | null;
 
   entwurf: string; // aktueller, noch nicht eingereichter Text

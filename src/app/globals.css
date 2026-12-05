@@ -1,26 +1,44 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Ruhige Farbpalette: Papier, Tinte und ein gedecktes Petrol als Akzent */
+@theme {
+  --color-papier: #faf8f4;
+  --color-karte: #ffffff;
+  --color-tinte: #1f2328;
+  --color-grau: #5c6470;
+  --color-linie: #e4e0d8;
+  --color-akzent: #1f6f6b;
+  --color-akzent-hell: #e3f0ee;
+  --color-gut: #2f7d4f;
+  --color-gut-hell: #e6f3ea;
+  --color-warn: #a0620c;
+  --color-warn-hell: #fbf0dc;
+  --color-fehler: #b23b3b;
+  --color-fehler-hell: #f9e5e3;
+  --color-info: #3b5bb2;
+  --color-info-hell: #e7ecf9;
+
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-serif: var(--font-serif-artikel), Georgia, "Times New Roman", serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-papier);
+  color: var(--color-tinte);
+}
+
+/* Zeitungstext: gut lesbar */
+.artikeltext p {
+  margin-bottom: 1em;
+  line-height: 1.7;
+  hyphens: auto;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-akzent);
+  outline-offset: 2px;
 }
