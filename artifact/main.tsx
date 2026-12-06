@@ -98,6 +98,11 @@ function App() {
   );
 }
 
+// Startbild (steht im HTML): Antippen überspringt es, danach wird es entfernt
+const startbild = document.getElementById("startbild");
+startbild?.addEventListener("click", () => startbild.classList.add("sb-sofort-weg"));
+setTimeout(() => startbild?.remove(), 3000);
+
 createRoot(document.getElementById("app")!).render(
   <StrictMode>
     <App />

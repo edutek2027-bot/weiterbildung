@@ -133,3 +133,128 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Startbild beim Öffnen der App (ca. 2 Sekunden, Antippen überspringt) */
+/* ------------------------------------------------------------------ */
+
+.startbild {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--color-papier);
+  animation: sb-weg 0.55s 2.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  cursor: pointer;
+}
+.startbild.sb-sofort-weg {
+  animation: sb-weg 0.3s forwards;
+}
+.startbild-inhalt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+}
+.startbild svg {
+  width: 96px;
+  height: 96px;
+  overflow: visible;
+}
+.startbild svg * {
+  transform-box: fill-box;
+}
+.sb-kachel {
+  transform-origin: center;
+  animation: sb-kachel 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+.sb-blatt {
+  transform-origin: center bottom;
+  animation: sb-blatt 0.5s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.sb-zeile {
+  transform-origin: left center;
+  animation: sb-zeile 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.sb-feld {
+  transform-origin: center;
+  animation: sb-feld 0.35s 1s ease-out both;
+}
+.sb-haken {
+  stroke-dasharray: 120;
+  stroke-dashoffset: 120;
+  animation: sb-haken 0.45s 1.2s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+}
+.sb-wort {
+  font-family: var(--font-serif);
+  font-size: 2.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--color-tinte);
+  animation: auftauchen 0.5s 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.sb-wort span {
+  position: relative;
+  color: var(--color-akzent);
+}
+.sb-wort span::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.1em;
+  height: 3px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--color-akzent) 45%, transparent);
+  transform-origin: left;
+  animation: unterstreichen 0.6s 1.25s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.sb-slogan {
+  font-size: 0.95rem;
+  color: var(--color-grau);
+  animation: auftauchen 0.5s 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes sb-weg {
+  to {
+    opacity: 0;
+    transform: scale(1.04);
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+@keyframes sb-kachel {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-8deg);
+  }
+}
+@keyframes sb-blatt {
+  from {
+    opacity: 0;
+    transform: translateY(30%) scaleY(0.6);
+  }
+}
+@keyframes sb-zeile {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes sb-feld {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes sb-haken {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .startbild {
+    display: none;
+  }
+}

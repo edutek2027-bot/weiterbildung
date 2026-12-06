@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Source_Serif_4 } from "next/font/google";
+import { Startbild } from "@/components/Startbild";
 import { Navigation } from "@/components/Navigation";
 import "./globals.css";
 
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="de-AT" className={`${geistSans.variable} ${serif.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
+        <Startbild />
         <Navigation />
         <main className="mx-auto w-full max-w-4xl flex-1 px-4 pt-6 pb-28 sm:px-6 sm:pb-12">
           {children}
