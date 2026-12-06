@@ -6,6 +6,7 @@
 import { z } from "zod";
 import {
   FragenSchema,
+  GeordneterTextSchema,
   KorrekturSchema,
   MusterfassungSchema,
   UebungstextSchema,
@@ -15,6 +16,7 @@ import {
   fragenPrompt,
   korrekturPrompt,
   musterfassungPrompt,
+  ordnenPrompt,
   uebungstextPrompt,
   wortschatzPrompt,
 } from "@/server/prompts";
@@ -36,6 +38,8 @@ const AUFGABEN: Record<
     prompt: (d) => uebungstextPrompt(d.thema, d.niveau),
     stufe: "default",
   },
+  // Text sortieren und wörtlich übernehmen: schnelles Modell genügt
+  ordnen: { schema: GeordneterTextSchema, prompt: (d) => ordnenPrompt(d.roh, d.link), stufe: "quick" },
   fragen: { schema: FragenSchema, prompt: (d) => fragenPrompt(d.artikel, d.niveau), stufe: "default" },
   wortschatz: {
     schema: WortschatzSchema,

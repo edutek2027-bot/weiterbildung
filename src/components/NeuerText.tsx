@@ -5,7 +5,7 @@ import { useState } from "react";
 import { kiAnfrage } from "@/lib/ki";
 import { linkLaden } from "@/lib/plattform";
 import { linkPruefen, quelleAusLink } from "@/lib/quellen";
-import { NIVEAUS, type Niveau, type Uebungstext } from "@/lib/schemas";
+import { type GeordneterText, NIVEAUS, type Niveau, type Uebungstext } from "@/lib/schemas";
 import { artikelAnlegen, useDaten } from "@/lib/speicher";
 import { woerterZaehlen } from "@/lib/text";
 import { cx, EINGABE, Feld, Hinweis, Karte, Knopf, Laden } from "./ui";
@@ -52,11 +52,20 @@ export function NeuerText() {
   );
 }
 
+/** Normalisiert Text für den Vergleich (Leerraum, Anführungszeichen, Striche). */
+const vergleichbar = (t: string) =>
+  t
+    .replace(/[„“”"«»‚‘’']/g, "")
+    .replace(/[–—-]/g, "-")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+
 function ArtikelEinfuegen() {
   const router = useRouter();
   const [link, setLink] = useState("");
-  const [laedt, setLaedt] = useState(false);
-  const [geladen, setGeladen] = useState(false);
+  const [laedt, setLaedt] = useState<null | "link" | "ordnen">(null);
+  const [meldung, setMeldung] = useState<{ art: "gut" | "warn"; text: string } | null>(null);
   const [titel, setTitel] = useState("");
   const [quelle, setQuelle] = useState("");
   const [autorIn, setAutorIn] = useState("");
@@ -64,33 +73,79 @@ function ArtikelEinfuegen() {
   const [inhalt, setInhalt] = useState("");
   const [fehler, setFehler] = useState<string | null>(null);
   const woerter = woerterZaehlen(inhalt);
-
   const gueltigerLink = linkPruefen(link);
 
   function linkAendern(wert: string) {
     // Quelle automatisch ergänzen, solange sie leer ist oder aus dem alten Link stammt
     if (!quelle.trim() || quelle === quelleAusLink(link)) setQuelle(quelleAusLink(wert));
     setLink(wert);
-    setGeladen(false);
   }
 
-  async function laden() {
-    if (!linkLaden) return;
-    if (!gueltigerLink) return setFehler("Das ist kein gültiger Link. Er sollte mit https:// beginnen.");
+  function uebernehmen(g: { titel: string; quelle: string; autorIn: string; datum: string; inhalt: string }) {
+    if (g.titel) setTitel(g.titel);
+    if (g.quelle) setQuelle(g.quelle);
+    if (g.autorIn) setAutorIn(g.autorIn);
+    if (g.datum) setDatum(g.datum);
+    setInhalt(g.inhalt);
+  }
+
+  async function ausLinkLaden() {
+    if (!linkLaden || !gueltigerLink) return;
     setFehler(null);
-    setLaedt(true);
+    setMeldung(null);
+    setLaedt("link");
     try {
-      const g = await linkLaden(gueltigerLink.href);
-      setTitel(g.titel);
-      setQuelle(g.quelle);
-      setAutorIn(g.autorIn);
-      setDatum(g.datum);
-      setInhalt(g.inhalt);
-      setGeladen(true);
+      uebernehmen(await linkLaden(gueltigerLink.href));
+      setMeldung({
+        art: "gut",
+        text: "Der Artikel wurde geladen. Bitte kurz prüfen, ob Titel, Angaben und Text stimmen.",
+      });
     } catch (e) {
       setFehler((e as Error).message);
     } finally {
-      setLaedt(false);
+      setLaedt(null);
+    }
+  }
+
+  async function ordnen() {
+    if (woerter < 30) return setFehler("Bitte füge zuerst den Artikeltext ein.");
+    if (inhalt.length > 60000)
+      return setFehler("Der eingefügte Text ist zu lang. Bitte nur den Artikel kopieren.");
+    setFehler(null);
+    setMeldung(null);
+    setLaedt("ordnen");
+    try {
+      const g = await kiAnfrage<GeordneterText>("ordnen", {
+        roh: inhalt,
+        link: gueltigerLink?.href ?? "",
+      });
+      if (woerterZaehlen(g.inhalt) < 30) {
+        setFehler(g.hinweis || "Im eingefügten Text wurde kein Artikel gefunden.");
+        return;
+      }
+      // Sicherheitsprüfung: Steht jeder Absatz wirklich so im eingefügten Text?
+      const original = vergleichbar(inhalt);
+      const veraendert = g.inhalt
+        .split(/\n\s*\n/)
+        .filter((absatz) => !original.includes(vergleichbar(absatz))).length;
+      uebernehmen(g);
+      const hinweise = [
+        g.hinweis,
+        veraendert > 0 &&
+          `${veraendert} Absatz/Absätze weichen vom eingefügten Text ab – bitte mit dem Original vergleichen.`,
+      ].filter(Boolean);
+      setMeldung(
+        hinweise.length
+          ? { art: "warn", text: `Erkannt – bitte prüfen: ${hinweise.join(" ")}` }
+          : {
+              art: "gut",
+              text: "Titel, Angaben und Artikeltext wurden erkannt. Bitte kurz prüfen.",
+            },
+      );
+    } catch (e) {
+      setFehler((e as Error).message);
+    } finally {
+      setLaedt(null);
     }
   }
 
@@ -99,7 +154,9 @@ function ArtikelEinfuegen() {
     if (woerter < 80)
       return setFehler("Der Artikeltext ist sehr kurz. Bitte füge mindestens 80 Wörter ein.");
     if (inhalt.length > 25000)
-      return setFehler("Der Artikel ist zu lang (max. ca. 3.500 Wörter). Bitte kürzen.");
+      return setFehler(
+        "Der Text ist zu lang (max. ca. 3.500 Wörter). Tipp: „Automatisch erkennen“ entfernt alles, was nicht zum Artikel gehört.",
+      );
     const id = artikelAnlegen({
       uebungstyp: "zusammenfassung",
       titel: titel.trim(),
@@ -115,16 +172,10 @@ function ArtikelEinfuegen() {
   }
 
   return (
-    <Karte className="space-y-4">
-      <div className="space-y-3 rounded-lg border border-linie bg-papier p-4">
-        <Feld
-          label="Link zum Artikel (optional)"
-          hilfe={
-            linkLaden
-              ? "Link einfügen und „Artikel laden“ tippen – Titel, Quelle, Autor:in, Datum und Text werden automatisch ausgefüllt."
-              : "Öffne den Artikel, markiere den Text und kopiere ihn unten in das Feld „Artikeltext“. Die Quelle wird aus dem Link ergänzt."
-          }
-        >
+    <Karte className="space-y-5">
+      {/* 1. Link */}
+      <div className="space-y-2">
+        <Feld label="1. Link zum Artikel (optional)">
           <input
             type="url"
             inputMode="url"
@@ -135,61 +186,79 @@ function ArtikelEinfuegen() {
           />
         </Feld>
         {gueltigerLink && (
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             {linkLaden &&
-              (laedt ? (
+              (laedt === "link" ? (
                 <Laden text="Der Artikel wird geladen …" />
               ) : (
-                <Knopf onClick={laden}>Artikel laden</Knopf>
+                <Knopf onClick={ausLinkLaden} disabled={laedt !== null}>
+                  Artikel laden
+                </Knopf>
               ))}
             <a
               href={gueltigerLink.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center rounded-lg px-1 text-sm font-medium text-akzent underline-offset-2 hover:underline"
+              className="inline-flex min-h-11 items-center px-1 text-sm font-medium text-akzent underline-offset-2 hover:underline"
             >
               Artikel öffnen ↗
             </a>
           </div>
         )}
-        {geladen && (
-          <Hinweis art="gut">
-            Der Artikel wurde geladen. Bitte kurz prüfen: Stimmen die Angaben? Steht im Text
-            etwas, das nicht zum Artikel gehört (z. B. Werbung, Bildunterschriften)? Dann einfach
-            löschen.
-          </Hinweis>
-        )}
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="sm:col-span-2">
-          <Feld label="Titel *">
-            <input className={EINGABE} value={titel} onChange={(e) => setTitel(e.target.value)} />
+
+      {/* 2. Text */}
+      <div className="space-y-2">
+        <Feld
+          label="2. Artikeltext *"
+          hilfe={`${woerter} Wörter · Du kannst auch die ganze Seite kopieren (alles markieren → kopieren → hier einfügen).`}
+        >
+          <textarea
+            className={cx(EINGABE, "min-h-64 font-serif leading-relaxed")}
+            value={inhalt}
+            onChange={(e) => setInhalt(e.target.value)}
+            placeholder="Artikel kopieren und hier einfügen …"
+          />
+        </Feld>
+        {laedt === "ordnen" ? (
+          <Laden text="Titel, Angaben und Text werden erkannt … (ca. 10–30 Sekunden)" />
+        ) : (
+          <Knopf variante="sekundaer" onClick={ordnen} disabled={woerter < 30 || laedt !== null}>
+            ✨ Titel und Angaben automatisch erkennen
+          </Knopf>
+        )}
+        {meldung && <Hinweis art={meldung.art}>{meldung.text}</Hinweis>}
+      </div>
+
+      {/* 3. Angaben */}
+      <fieldset className="space-y-3">
+        <legend className="text-sm font-medium">3. Angaben prüfen</legend>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <Feld label="Titel *">
+              <input className={EINGABE} value={titel} onChange={(e) => setTitel(e.target.value)} />
+            </Feld>
+          </div>
+          <Feld label="Quelle" hilfe="z. B. Der Standard, profil, ORF.at, eine Fachzeitschrift oder Website">
+            <input className={EINGABE} value={quelle} onChange={(e) => setQuelle(e.target.value)} />
+          </Feld>
+          <Feld label="Autor:in">
+            <input className={EINGABE} value={autorIn} onChange={(e) => setAutorIn(e.target.value)} />
+          </Feld>
+          <Feld label="Datum" hilfe="z. B. 12. Jänner 2026">
+            <input className={EINGABE} value={datum} onChange={(e) => setDatum(e.target.value)} />
           </Feld>
         </div>
-        <Feld label="Quelle" hilfe="z. B. Der Standard, Die Presse, ORF.at">
-          <input className={EINGABE} value={quelle} onChange={(e) => setQuelle(e.target.value)} />
-        </Feld>
-        <Feld label="Autor:in">
-          <input className={EINGABE} value={autorIn} onChange={(e) => setAutorIn(e.target.value)} />
-        </Feld>
-        <Feld label="Datum" hilfe="z. B. 12. Jänner 2026">
-          <input className={EINGABE} value={datum} onChange={(e) => setDatum(e.target.value)} />
-        </Feld>
-      </div>
-      <Feld label="Artikeltext *" hilfe={`${woerter} Wörter · Absätze bitte mit Leerzeile trennen`}>
-        <textarea
-          className={cx(EINGABE, "min-h-72 font-serif leading-relaxed")}
-          value={inhalt}
-          onChange={(e) => setInhalt(e.target.value)}
-          placeholder="Artikeltext hier einfügen …"
-        />
-      </Feld>
-      <Hinweis art="info">
-        Der Text wird nur in deinem Browser gespeichert. Für Korrekturen wird er an die KI
-        geschickt, aber nicht veröffentlicht.
-      </Hinweis>
+      </fieldset>
+
       {fehler && <Hinweis art="fehler">{fehler}</Hinweis>}
-      <Knopf onClick={speichern}>Speichern und loslegen</Knopf>
+      <Knopf onClick={speichern} disabled={laedt !== null}>
+        Speichern und loslegen
+      </Knopf>
+      <p className="text-xs text-grau">
+        Der Text wird nur für dich gespeichert. Für die KI-Funktionen wird er an die KI geschickt,
+        aber nicht veröffentlicht.
+      </p>
     </Karte>
   );
 }

@@ -206,3 +206,29 @@ export const MusterfassungSchema = z.object({
     .describe("2–4 Hinweise: Was macht diese Fassung gut?"),
 });
 export type Musterfassung = z.infer<typeof MusterfassungSchema>;
+
+/* ------------------------------------------------------------------ */
+/* Eingefügten Text ordnen (Titel, Angaben und Artikeltext erkennen)   */
+/* ------------------------------------------------------------------ */
+
+export const GeordneterTextSchema = z.object({
+  titel: z.string().describe("Überschrift des Artikels, wörtlich; leer, wenn nicht erkennbar"),
+  quelle: z
+    .string()
+    .describe("Name der Zeitung, des Magazins oder der Website; leer, wenn nicht erkennbar"),
+  autorIn: z.string().describe("Autor:in(nen), nur Namen; leer, wenn nicht angegeben"),
+  datum: z
+    .string()
+    .describe("Erscheinungsdatum im Format „12. Jänner 2026“; leer, wenn nicht angegeben"),
+  inhalt: z
+    .string()
+    .describe(
+      "Der Artikeltext WÖRTLICH (Vorspann + Haupttext), ohne Titel und ohne alles, was nicht zum Artikel gehört; Absätze durch eine Leerzeile getrennt",
+    ),
+  hinweis: z
+    .string()
+    .describe(
+      "Kurzer Hinweis für die Person, falls etwas auffällt (z. B. Text bricht ab – Bezahlschranke?, mehrere Artikel eingefügt); sonst leer",
+    ),
+});
+export type GeordneterText = z.infer<typeof GeordneterTextSchema>;

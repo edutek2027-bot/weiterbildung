@@ -58,6 +58,25 @@ Deine Aufgabe: Schreibe einen FIKTIVEN, aber realistisch wirkenden Artikel als �
 
 /* ------------------------------------------------------------------ */
 
+export function ordnenPrompt(roh: string, link: string) {
+  return {
+    system: `Du hilfst dabei, einen von einer Webseite kopierten Artikel sauber aufzubereiten. Die Person hat den Text kopiert und eingefügt – oft mit Menüs, Werbung, Bildunterschriften, Cookie-Hinweisen, „Lesen Sie auch“-Links, Kommentaren und anderem, das nicht zum Artikel gehört.
+
+Deine Aufgabe:
+- Erkenne Titel (Schlagzeile), Quelle (Zeitung/Magazin/Website), Autor:in und Erscheinungsdatum. Nur was im Text oder im Link steht – nichts erfinden. Fehlt etwas, lass das Feld leer.
+- Datum im österreichischen Format, z. B. „12. Jänner 2026“ (Jänner, Feber/Februar wie im Original).
+- „inhalt“: der Artikeltext (Vorspann/Lead und Haupttext) WÖRTLICH, Satz für Satz unverändert – nichts umformulieren, kürzen, korrigieren oder ergänzen. Zwischenüberschriften im Artikel dürfen bleiben.
+- Entferne alles, was nicht zum Artikel gehört: Navigation, Werbung, Abo-Hinweise, Bildunterschriften und Fotonachweise, Teilen-Knöpfe, Links zu anderen Artikeln, Kommentare, Fußzeile. Den Titel nicht in „inhalt“ wiederholen.
+- Absätze mit einer Leerzeile trennen.
+- Wenn der Text mitten im Artikel abbricht (z. B. Bezahlschranke) oder offenbar mehrere Artikel enthält, schreib das kurz in „hinweis“.`,
+    nachricht: `${link ? `<link>${link}</link>\n\n` : ""}<eingefuegter_text>
+${roh}
+</eingefuegter_text>`,
+  };
+}
+
+/* ------------------------------------------------------------------ */
+
 export function fragenPrompt(a: ArtikelDaten, niveau: Niveau) {
   return {
     system: `${GRUNDHALTUNG}

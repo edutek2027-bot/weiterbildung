@@ -12,11 +12,12 @@ export function TextListe() {
   if (artikel.length === 0) {
     return (
       <Karte className="text-center">
-        <p className="font-serif text-xl">Noch keine Texte</p>
-        <p className="mx-auto mt-2 max-w-md text-sm text-grau">
-          Füge einen Artikel ein – aus einer Zeitung, einem Magazin, einer Fachzeitschrift oder einer Website – oder lass
-          dir einen Übungstext zu einem Thema deiner Wahl erstellen.
-        </p>
+        <p className="font-serif text-xl">Willkommen bei KlarText</p>
+        <ol className="mx-auto mt-3 max-w-sm space-y-1 text-left text-sm text-grau">
+          <li>1. Artikel einfügen – oder einen Übungstext erstellen lassen</li>
+          <li>2. Verstehen prüfen und neue Wörter lernen</li>
+          <li>3. Zusammenfassung schreiben, Korrektur bekommen, überarbeiten</li>
+        </ol>
         <KnopfLink href="/neu" className="mt-5">
           Ersten Text beginnen
         </KnopfLink>
