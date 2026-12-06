@@ -42,3 +42,94 @@ body {
   outline: 2px solid var(--color-akzent);
   outline-offset: 2px;
 }
+
+/* ------------------------------------------------------------------ */
+/* Animationen – dezent; bei „Bewegung reduzieren“ werden sie abgeschaltet */
+/* ------------------------------------------------------------------ */
+
+@keyframes auftauchen {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes hineinrutschen {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+@keyframes hervorheben {
+  0% {
+    transform: scale(0.8);
+  }
+  60% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes punkt {
+  0%,
+  80%,
+  100% {
+    transform: scale(0.5);
+    opacity: 0.35;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes balken {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(260%);
+  }
+}
+@keyframes unterstreichen {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Seite oder Lernschritt erscheint */
+.anim-seite {
+  animation: auftauchen 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+/* Karten erscheinen nacheinander (Verzögerung über --verz) */
+.anim-karte {
+  animation: auftauchen 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--verz, 0ms);
+}
+.anim-hinweis {
+  animation: hineinrutschen 0.3s ease-out both;
+}
+.anim-pop {
+  animation: hervorheben 0.35s ease-out;
+}
+.lade-punkt {
+  animation: punkt 1.2s ease-in-out infinite both;
+}
+.lade-balken {
+  animation: balken 1.6s ease-in-out infinite;
+}
+/* Logo: „Text“ wird beim Öffnen unterstrichen */
+.logo-strich {
+  transform-origin: left;
+  animation: unterstreichen 0.8s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

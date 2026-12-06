@@ -20,8 +20,8 @@ export function Lernstation() {
     return (
       <div className="space-y-4">
         <Hinweis art="warn" titel="Text nicht gefunden">
-          Dieser Text ist in diesem Browser nicht gespeichert. Vielleicht wurde er gelöscht oder
-          auf einem anderen Gerät angelegt.
+          Dieser Text ist in diesem Browser nicht gespeichert. Vielleicht wurde
+          er gelöscht oder auf einem anderen Gerät angelegt.
         </Hinweis>
         <KnopfLink href="/" variante="sekundaer">
           Zur Übersicht
@@ -69,7 +69,9 @@ function Station({ artikelId }: { artikelId: string }) {
     <div className="space-y-6">
       <header>
         <div className="flex flex-wrap items-center gap-2 text-sm text-grau">
-          {a.istUebungstext && <Abzeichen art="warn">Übungstext · fiktiv</Abzeichen>}
+          {a.istUebungstext && (
+            <Abzeichen art="warn">Übungstext · fiktiv</Abzeichen>
+          )}
           <span>{[a.quelle, a.datum].filter(Boolean).join(" · ")}</span>
         </div>
         <h1 className="mt-2 font-serif text-2xl leading-tight font-semibold sm:text-3xl">
@@ -78,7 +80,11 @@ function Station({ artikelId }: { artikelId: string }) {
       </header>
 
       {/* Schritt-Leiste */}
-      <nav ref={leiste} aria-label="Lernschritte" className="relative -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+      <nav
+        ref={leiste}
+        aria-label="Lernschritte"
+        className="relative -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0"
+      >
         <ol className="flex min-w-max gap-1 rounded-xl border border-linie bg-karte p-1">
           {SCHRITTE.map((s, i) => (
             <li key={s.id} className="flex-1">
@@ -87,11 +93,12 @@ function Station({ artikelId }: { artikelId: string }) {
                 onClick={() => geheZu(s.id)}
                 aria-current={schritt === s.id ? "step" : undefined}
                 className={cx(
-                  "flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm whitespace-nowrap transition-colors",
+                  "flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm whitespace-nowrap transition-colors duration-300",
                   schritt === s.id
                     ? "bg-akzent text-white"
                     : "text-grau hover:bg-papier hover:text-tinte",
-                  s.gesperrt && "cursor-not-allowed opacity-40 hover:bg-transparent",
+                  s.gesperrt &&
+                    "cursor-not-allowed opacity-40 hover:bg-transparent",
                 )}
               >
                 <span
@@ -109,17 +116,23 @@ function Station({ artikelId }: { artikelId: string }) {
         </ol>
       </nav>
 
-      {schritt === "lesen" && <Lesen a={a} weiter={() => geheZu("verstehen")} />}
-      {schritt === "verstehen" && <Verstehen a={a} weiter={() => geheZu("wortschatz")} />}
-      {schritt === "wortschatz" && (
-        <WortschatzSchritt a={a} weiter={() => geheZu("schreiben")} />
-      )}
-      {schritt === "schreiben" && (
-        <Schreiben a={a} eingereicht={() => geheZu("korrektur")} />
-      )}
-      {schritt === "korrektur" && hatFassung && (
-        <KorrekturSchritt a={a} ueberarbeiten={() => geheZu("schreiben")} />
-      )}
+      <div key={schritt} className="anim-seite space-y-6">
+        {schritt === "lesen" && (
+          <Lesen a={a} weiter={() => geheZu("verstehen")} />
+        )}
+        {schritt === "verstehen" && (
+          <Verstehen a={a} weiter={() => geheZu("wortschatz")} />
+        )}
+        {schritt === "wortschatz" && (
+          <WortschatzSchritt a={a} weiter={() => geheZu("schreiben")} />
+        )}
+        {schritt === "schreiben" && (
+          <Schreiben a={a} eingereicht={() => geheZu("korrektur")} />
+        )}
+        {schritt === "korrektur" && hatFassung && (
+          <KorrekturSchritt a={a} ueberarbeiten={() => geheZu("schreiben")} />
+        )}
+      </div>
     </div>
   );
 }

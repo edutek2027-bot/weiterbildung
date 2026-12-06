@@ -19,7 +19,7 @@ const KNOPF: Record<Variante, string> = {
 };
 
 const KNOPF_BASIS =
-  "inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed min-h-11";
+  "inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition duration-150 active:scale-[0.97] hover:-translate-y-px active:translate-y-0 disabled:translate-y-0 disabled:scale-100 disabled:cursor-not-allowed min-h-11";
 
 export function Knopf({
   variante = "primaer",
@@ -53,7 +53,7 @@ export function Karte({
   return (
     <div
       className={cx(
-        "rounded-xl border border-linie bg-karte p-4 sm:p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)]",
+        "anim-karte rounded-xl border border-linie bg-karte p-4 sm:p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)]",
         className,
       )}
     >
@@ -84,7 +84,7 @@ export function Hinweis({
   return (
     <div
       role={art === "fehler" ? "alert" : undefined}
-      className={cx("rounded-lg border px-4 py-3 text-sm", HINWEIS[art], className)}
+      className={cx("anim-hinweis rounded-lg border px-4 py-3 text-sm", HINWEIS[art], className)}
     >
       {titel && <p className="font-semibold">{titel}</p>}
       {children && <div className={cx(titel && "mt-1", "text-tinte/85")}>{children}</div>}
@@ -94,9 +94,22 @@ export function Hinweis({
 
 export function Laden({ text = "Einen Moment …" }: { text?: string }) {
   return (
-    <div className="flex items-center gap-3 py-8 text-grau" role="status">
-      <span className="size-5 animate-spin rounded-full border-2 border-linie border-t-akzent" />
-      <span className="text-sm">{text}</span>
+    <div className="anim-hinweis w-full max-w-md space-y-3 py-6 text-grau" role="status">
+      <div className="flex items-center gap-3">
+        <span className="flex gap-1" aria-hidden>
+          {[0, 1, 2].map((i) => (
+            <span
+              key={i}
+              className="lade-punkt size-2.5 rounded-full bg-akzent"
+              style={{ animationDelay: `${i * 0.16}s` }}
+            />
+          ))}
+        </span>
+        <span className="text-sm">{text}</span>
+      </div>
+      <div className="h-1 overflow-hidden rounded-full bg-akzent-hell" aria-hidden>
+        <div className="lade-balken h-full w-2/5 rounded-full bg-akzent/70" />
+      </div>
     </div>
   );
 }

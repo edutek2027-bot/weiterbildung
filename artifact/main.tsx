@@ -74,6 +74,16 @@ function SpeicherHinweis() {
   );
 }
 
+/** Bei jedem Seitenwechsel erscheint die neue Seite sanft. */
+function SeiteMitAnimation() {
+  const hash = useHash();
+  return (
+    <div key={hash} className="anim-seite">
+      <Seite />
+    </div>
+  );
+}
+
 function App() {
   return (
     <>
@@ -81,7 +91,7 @@ function App() {
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 pt-6 pb-28 sm:px-6 sm:pb-12">
         <NurImBrowser>
           <SpeicherHinweis />
-          <Seite />
+          <SeiteMitAnimation />
         </NurImBrowser>
       </main>
     </>

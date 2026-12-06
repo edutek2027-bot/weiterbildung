@@ -14,9 +14,19 @@ export function TextListe() {
       <Karte className="text-center">
         <p className="font-serif text-xl">Willkommen bei KlarText</p>
         <ol className="mx-auto mt-3 max-w-sm space-y-1 text-left text-sm text-grau">
-          <li>1. Artikel einfügen – oder einen Übungstext erstellen lassen</li>
-          <li>2. Verstehen prüfen und neue Wörter lernen</li>
-          <li>3. Zusammenfassung schreiben, Korrektur bekommen, überarbeiten</li>
+          {[
+            "Artikel einfügen – oder einen Übungstext erstellen lassen",
+            "Verstehen prüfen und neue Wörter lernen",
+            "Zusammenfassung schreiben, Korrektur bekommen, überarbeiten",
+          ].map((schritt, i) => (
+            <li
+              key={schritt}
+              className="anim-karte"
+              style={{ "--verz": `${250 + i * 150}ms` } as React.CSSProperties}
+            >
+              {i + 1}. {schritt}
+            </li>
+          ))}
         </ol>
         <KnopfLink href="/neu" className="mt-5">
           Ersten Text beginnen
@@ -32,24 +42,37 @@ export function TextListe() {
         <KnopfLink href="/neu">Neuer Text</KnopfLink>
       </div>
       <ul className="space-y-3">
-        {artikel.map((a) => {
+        {artikel.map((a, i) => {
           const status = artikelStatus(a);
           const niveau = letztesNiveau(a);
           return (
-            <li key={a.id}>
+            <li
+              key={a.id}
+              className="anim-karte"
+              style={
+                { "--verz": `${Math.min(i, 8) * 60}ms` } as React.CSSProperties
+              }
+            >
               <Karte className="flex flex-col gap-3 !p-4 sm:flex-row sm:items-center">
-                <Link href={`/text?id=${a.id}`} className="group min-w-0 flex-1">
+                <Link
+                  href={`/text?id=${a.id}`}
+                  className="group min-w-0 flex-1"
+                >
                   <p className="truncate font-serif text-lg font-medium group-hover:text-akzent">
                     {a.titel || "Ohne Titel"}
                   </p>
                   <p className="mt-0.5 text-sm text-grau">
-                    {a.istUebungstext ? "Übungstext" : a.quelle || "Ohne Quelle"}
+                    {a.istUebungstext
+                      ? "Übungstext"
+                      : a.quelle || "Ohne Quelle"}
                     {" · "}
                     bearbeitet {datumKurz(a.aktualisiertAm)}
                   </p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     <Abzeichen art={status.art}>{status.text}</Abzeichen>
-                    {niveau && <Abzeichen art="akzent">Niveau {niveau}</Abzeichen>}
+                    {niveau && (
+                      <Abzeichen art="akzent">Niveau {niveau}</Abzeichen>
+                    )}
                   </div>
                 </Link>
                 <BestaetigenKnopf

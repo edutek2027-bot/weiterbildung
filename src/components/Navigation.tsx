@@ -24,16 +24,28 @@ const LINKS = [
 export function Navigation() {
   const pfad = usePathname();
   const aktiv = (href: string) =>
-    href === "/" ? pfad === "/" || pfad.startsWith("/text") : pfad.startsWith(href);
+    href === "/"
+      ? pfad === "/" || pfad.startsWith("/text")
+      : pfad.startsWith(href);
 
   return (
     <>
       {/* Kopfzeile */}
       <header className="sticky top-0 z-20 border-b border-linie bg-papier/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="flex flex-col leading-tight md:flex-row md:items-baseline md:gap-3">
+          <Link
+            href="/"
+            className="flex flex-col gap-1 leading-tight md:flex-row md:items-baseline md:gap-3"
+          >
             <span className="font-serif text-xl font-semibold tracking-tight">
-              Klar<span className="text-akzent">Text</span>
+              Klar
+              <span className="relative text-akzent">
+                Text
+                <span
+                  aria-hidden
+                  className="logo-strich absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-akzent/40"
+                />
+              </span>
             </span>
             <span className="text-[11px] text-grau sm:hidden md:inline md:text-xs">
               Besser schreiben, klarer ausdrücken
@@ -76,7 +88,8 @@ export function Navigation() {
               <svg
                 aria-hidden
                 viewBox="0 0 24 24"
-                className="size-6"
+                key={aktiv(l.href) ? "an" : "aus"}
+                className={cx("size-6", aktiv(l.href) && "anim-pop")}
                 fill="none"
                 stroke="currentColor"
                 strokeWidth={1.75}
