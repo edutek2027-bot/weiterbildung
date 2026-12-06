@@ -1,7 +1,7 @@
-# Zeitungsdeutsch – Zusammenfassen lernen
+# KlarText – Besser schreiben, klarer ausdrücken
 
 Eine Web-App für Studierende (Deutsch als Zweitsprache, Niveau B1–C1), die mit
-Zeitungsartikeln ihr Deutsch Richtung C1 verbessern wollen.
+Artikeln (aus Zeitungen, Magazinen, Fachzeitschriften oder dem Internet) ihr Deutsch Richtung C1 verbessern wollen.
 
 **Ablauf für Lernende:**
 
@@ -80,7 +80,7 @@ Du brauchst dafür **nichts zu installieren** – alles passiert im Browser.
 > (auf GitHub: „Pull Request“ → „Merge“).
 
 **Eigene Adresse (optional):** In Vercel unter *Settings → Domains* kannst du eine
-eigene Domain verbinden oder den Namen ändern, z. B. `zeitungsdeutsch.vercel.app`.
+eigene Domain verbinden oder den Namen ändern, z. B. `klartext.vercel.app`.
 
 ---
 
@@ -90,7 +90,7 @@ eigene Domain verbinden oder den Namen ändern, z. B. `zeitungsdeutsch.vercel.ap
 2. Unter **„Billing“** (Abrechnung) ein Zahlungsmittel hinterlegen und etwas
    Guthaben kaufen (z. B. 5–10 USD reichen für viele Korrekturen).
 3. Unter **„API Keys“** auf **„Create Key“** klicken, einen Namen vergeben
-   (z. B. „Zeitungsdeutsch“) und den Schlüssel **kopieren**. Er wird nur einmal
+   (z. B. „KlarText“) und den Schlüssel **kopieren**. Er wird nur einmal
    angezeigt!
 4. Den Schlüssel bei Vercel als `ANTHROPIC_API_KEY` eintragen (siehe oben).
 

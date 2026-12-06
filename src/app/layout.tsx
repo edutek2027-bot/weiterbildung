@@ -15,14 +15,14 @@ const serif = Source_Serif_4({
 
 export const metadata: Metadata = {
   title: {
-    default: "Zeitungsdeutsch – Zusammenfassen lernen",
-    template: "%s · Zeitungsdeutsch",
+    default: "KlarText – Besser schreiben, klarer ausdrücken",
+    template: "%s · KlarText",
   },
   description:
-    "Mit Zeitungsartikeln Deutsch von B2 Richtung C1 verbessern: lesen, verstehen, Wortschatz, zusammenfassen und ausführliche KI-Korrektur.",
-  applicationName: "Zeitungsdeutsch",
+    "Besser schreiben, klarer ausdrücken: Mit Artikeln Deutsch von B2 Richtung C1 verbessern: lesen, verstehen, Wortschatz, zusammenfassen und ausführliche KI-Korrektur.",
+  applicationName: "KlarText",
   icons: { icon: "/icons/icon.svg", apple: "/icons/apple-touch-icon.png" },
-  appleWebApp: { capable: true, title: "Zeitungsdeutsch", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "KlarText", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
@@ -40,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <footer className="mx-auto hidden w-full max-w-4xl px-6 pb-8 text-xs text-grau sm:block">
-          Zeitungsdeutsch · Deine Daten bleiben in diesem Browser. Sichere sie regelmäßig unter
+          KlarText · Deine Daten bleiben in diesem Browser. Sichere sie regelmäßig unter
           „Einstellungen → Exportieren“.
         </footer>
       </body>

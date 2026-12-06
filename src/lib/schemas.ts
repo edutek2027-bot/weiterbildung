@@ -17,7 +17,7 @@ export type Niveau = z.infer<typeof NiveauSchema>;
 /* ------------------------------------------------------------------ */
 
 export const UebungstextSchema = z.object({
-  titel: z.string().describe("Schlagzeile des fiktiven Zeitungstextes"),
+  titel: z.string().describe("Schlagzeile des fiktiven Artikels"),
   untertitel: z.string().describe("Kurzer Vorspann / Lead (1–2 Sätze)"),
   rubrik: z.string().describe("z. B. Inland, Bildung, Wirtschaft, Kultur"),
   autorIn: z.string().describe("Fiktiver Name, klar erfunden"),

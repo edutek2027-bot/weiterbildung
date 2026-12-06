@@ -14,7 +14,7 @@ export function TextListe() {
       <Karte className="text-center">
         <p className="font-serif text-xl">Noch keine Texte</p>
         <p className="mx-auto mt-2 max-w-md text-sm text-grau">
-          Füge einen Artikel aus einer Zeitung ein (z. B. Der Standard, Die Presse, ORF) oder lass
+          Füge einen Artikel ein – aus einer Zeitung, einem Magazin, einer Fachzeitschrift oder einer Website – oder lass
           dir einen Übungstext zu einem Thema deiner Wahl erstellen.
         </p>
         <KnopfLink href="/neu" className="mt-5">

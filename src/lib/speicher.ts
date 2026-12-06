@@ -182,7 +182,7 @@ export function einstellungenAendern(teil: Partial<Einstellungen>) {
 
 export function exportieren(): string {
   return JSON.stringify(
-    { ...laden(), exportiertAm: jetzt(), app: "zeitungsdeutsch" },
+    { ...laden(), exportiertAm: jetzt(), app: "klartext" },
     null,
     2,
   );

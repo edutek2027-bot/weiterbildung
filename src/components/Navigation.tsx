@@ -31,8 +31,11 @@ export function Navigation() {
       {/* Kopfzeile */}
       <header className="sticky top-0 z-20 border-b border-linie bg-papier/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="font-serif text-xl font-semibold tracking-tight">
-            Zeitungs<span className="text-akzent">deutsch</span>
+          <Link href="/" className="flex items-baseline gap-3">
+            <span className="font-serif text-xl font-semibold tracking-tight">
+              Klar<span className="text-akzent">Text</span>
+            </span>
+            <span className="hidden text-xs text-grau md:inline">Besser schreiben, klarer ausdrücken</span>
           </Link>
           <nav className="hidden gap-1 sm:flex" aria-label="Hauptmenü">
             {LINKS.map((l) => (

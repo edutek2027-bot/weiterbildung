@@ -155,7 +155,7 @@ function UebungstextErzeugen() {
   return (
     <Karte className="space-y-5">
       <p className="text-sm text-grau">
-        Die KI schreibt einen <strong>fiktiven</strong> Zeitungstext zum gewählten Thema. Er wird
+        Die KI schreibt einen <strong>fiktiven</strong> Artikel zum gewählten Thema. Er wird
         klar als Übungstext gekennzeichnet.
       </p>
       <Feld label="Thema">

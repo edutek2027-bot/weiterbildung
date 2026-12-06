@@ -10,6 +10,7 @@
 import type { Persistenz, SpeicherOrt } from "@/lib/persistenz";
 import type { Artikel, Daten } from "@/lib/typen";
 
+// Alter Name bleibt, damit bereits gespeicherte Daten erhalten bleiben.
 const LS = "zeitungsdeutsch:v1";
 type Doc = {
   set(d: Record<string, unknown>): Promise<void>;

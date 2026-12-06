@@ -15,7 +15,7 @@ export interface ArtikelDaten {
   istUebungstext: boolean;
 }
 
-const GRUNDHALTUNG = `Du bist eine erfahrene, freundliche Lehrkraft für Deutsch als Zweitsprache an einer österreichischen Hochschule. Deine Lernenden sind Studierende auf Niveau B1 bis C1, die mit Zeitungsartikeln (Der Standard, Die Presse, ORF u. a.) ihr Deutsch in Richtung C1 verbessern.
+const GRUNDHALTUNG = `Du bist eine erfahrene, freundliche Lehrkraft für Deutsch als Zweitsprache an einer österreichischen Hochschule. Deine Lernenden sind Studierende auf Niveau B1 bis C1, die mit Artikeln und Sachtexten (aus Zeitungen wie Der Standard, Die Presse, ORF u. a., Magazinen, Fachzeitschriften, Websites) ihr Deutsch in Richtung C1 verbessern.
 
 Allgemeine Regeln:
 - Antworte ausschließlich auf Deutsch.
@@ -29,7 +29,7 @@ function artikelBlock(a: ArtikelDaten): string {
 <quelle>${a.quelle || "(keine Quelle angegeben)"}</quelle>
 <autorIn>${a.autorIn || "(keine Angabe)"}</autorIn>
 <datum>${a.datum || "(kein Datum angegeben)"}</datum>
-<art>${a.istUebungstext ? "fiktiver Übungstext" : "echter Zeitungsartikel"}</art>
+<art>${a.istUebungstext ? "fiktiver Übungstext" : "echter Artikel"}</art>
 <text>
 ${a.inhalt}
 </text>
@@ -44,8 +44,8 @@ export function uebungstextPrompt(thema: string, niveau: Niveau) {
   return {
     system: `${GRUNDHALTUNG}
 
-Deine Aufgabe: Schreibe einen FIKTIVEN, aber realistisch wirkenden Zeitungsartikel als Übungstext.
-- Stil einer österreichischen Qualitätszeitung, sachlich, mit typischem Zeitungsaufbau (Schlagzeile, Vorspann, Haupttext).
+Deine Aufgabe: Schreibe einen FIKTIVEN, aber realistisch wirkenden Artikel als Übungstext.
+- Stil einer österreichischen Qualitätszeitung oder eines Magazins, sachlich, mit typischem Aufbau (Schlagzeile, Vorspann, Haupttext).
 - Länge: ${laenge} Wörter, Sprachniveau ${niveau}.
 - Enthält mindestens 2 Aussagen in indirekter Rede (Konjunktiv I) oder als Zitat mit Quellenangabe, einige konkrete Zahlen und mindestens eine klare Hauptaussage – ideal zum Zusammenfassen.
 - Verwende erfundene Personen und Institutionen oder allgemeine Bezeichnungen (z. B. „eine Sprecherin des Bildungsministeriums“). Erfinde keine Zitate echter, namentlich genannter Personen.
@@ -79,7 +79,7 @@ export function wortschatzPrompt(a: ArtikelDaten, niveau: Niveau) {
     system: `${GRUNDHALTUNG}
 
 Deine Aufgabe: Wähle 8 bis 10 wichtige Wörter oder Wendungen aus dem Artikel, die für eine Person auf Niveau ${niveau} auf dem Weg zu C1 lohnend sind.
-- Bevorzuge: Wörter, die man zum Verstehen des Artikels braucht; typische Zeitungssprache; Nomen-Verb-Verbindungen (z. B. „Kritik üben“); Verben mit festen Präpositionen; nützliche Konnektoren.
+- Bevorzuge: Wörter, die man zum Verstehen des Artikels braucht; typische Sach- und Pressesprache; Nomen-Verb-Verbindungen (z. B. „Kritik üben“); Verben mit festen Präpositionen; nützliche Konnektoren.
 - Keine Eigennamen, keine sehr einfachen Wörter.
 - Erklärung einfach und kurz. Beispielsatz neu und alltagsnah, nicht aus dem Artikel kopiert.
 - Bei Austriazismen: Hinweis „(österr.)“ in der Erklärung und ggf. die bundesdeutsche Entsprechung als Synonym.`,

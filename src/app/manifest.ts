@@ -3,9 +3,9 @@ import type { MetadataRoute } from "next";
 /** Damit sich die App am Handy (Android & iOS) auf den Startbildschirm legen lässt. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Zeitungsdeutsch – Zusammenfassen lernen",
-    short_name: "Zeitungsdeutsch",
-    description: "Mit Zeitungsartikeln Deutsch verbessern: lesen, verstehen, zusammenfassen.",
+    name: "KlarText – Besser schreiben, klarer ausdrücken",
+    short_name: "KlarText",
+    description: "Mit Artikeln aus Zeitungen, Magazinen und dem Internet Deutsch verbessern: lesen, verstehen, zusammenfassen und klarer schreiben.",
     start_url: "/",
     display: "standalone",
     background_color: "#faf8f4",

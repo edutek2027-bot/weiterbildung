@@ -27,7 +27,7 @@ export function Einstellungen() {
 
   async function herunterladen() {
     const heute = new Date().toLocaleDateString("sv"); // JJJJ-MM-TT, lokales Datum
-    const ergebnis = await dateiAnbieten(`zeitungsdeutsch-sicherung-${heute}.json`, exportieren());
+    const ergebnis = await dateiAnbieten(`klartext-sicherung-${heute}.json`, exportieren());
     setExportMeldung(
       ergebnis === "gespeichert"
         ? { art: "gut", text: "Sicherung gespeichert." }
@@ -45,7 +45,7 @@ export function Einstellungen() {
       importieren(await f.text(), modus);
       setMeldung({ art: "gut", text: "Sicherung erfolgreich importiert." });
     } catch {
-      setMeldung({ art: "fehler", text: "Diese Datei ist keine gültige Zeitungsdeutsch-Sicherung." });
+      setMeldung({ art: "fehler", text: "Diese Datei ist keine gültige KlarText-Sicherung." });
     } finally {
       if (datei.current) datei.current.value = "";
     }
@@ -143,7 +143,7 @@ export function Einstellungen() {
                 setEingefuegt("");
                 setMeldung({ art: "gut", text: "Sicherung erfolgreich importiert." });
               } catch {
-                setMeldung({ art: "fehler", text: "Dieser Text ist keine gültige Zeitungsdeutsch-Sicherung." });
+                setMeldung({ art: "fehler", text: "Dieser Text ist keine gültige KlarText-Sicherung." });
               }
             }}
           >

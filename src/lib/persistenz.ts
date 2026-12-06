@@ -9,6 +9,7 @@
  */
 import type { Daten } from "./typen";
 
+// Alter Name bleibt, damit bereits gespeicherte Daten erhalten bleiben.
 const SCHLUESSEL = "zeitungsdeutsch:v1";
 
 /** "konto" = im Claude-Konto, "browser" = nur dieses Gerät, "fluechtig" = geht beim Schließen verloren */
