@@ -1,3 +1,11 @@
+import type { GeladenerArtikel } from "@/lib/quellen";
+
+/**
+ * Claude-Seiten dürfen keine fremden Webseiten abrufen – hier muss der Text
+ * selbst kopiert werden.
+ */
+export const linkLaden: ((link: string) => Promise<GeladenerArtikel>) | null = null;
+
 /** Claude-Seite: Datei über die „downloads“-Fähigkeit anbieten, sonst kopieren. */
 type Claude = { use(name: string): Promise<unknown> };
 type Downloads = { save(f: { filename: string; data: string | Blob }): Promise<unknown> };

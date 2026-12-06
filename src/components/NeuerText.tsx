@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { kiAnfrage } from "@/lib/ki";
+import { linkLaden } from "@/lib/plattform";
+import { linkPruefen, quelleAusLink } from "@/lib/quellen";
 import { NIVEAUS, type Niveau, type Uebungstext } from "@/lib/schemas";
 import { artikelAnlegen, useDaten } from "@/lib/speicher";
 import { woerterZaehlen } from "@/lib/text";
@@ -52,6 +54,9 @@ export function NeuerText() {
 
 function ArtikelEinfuegen() {
   const router = useRouter();
+  const [link, setLink] = useState("");
+  const [laedt, setLaedt] = useState(false);
+  const [geladen, setGeladen] = useState(false);
   const [titel, setTitel] = useState("");
   const [quelle, setQuelle] = useState("");
   const [autorIn, setAutorIn] = useState("");
@@ -59,6 +64,35 @@ function ArtikelEinfuegen() {
   const [inhalt, setInhalt] = useState("");
   const [fehler, setFehler] = useState<string | null>(null);
   const woerter = woerterZaehlen(inhalt);
+
+  const gueltigerLink = linkPruefen(link);
+
+  function linkAendern(wert: string) {
+    // Quelle automatisch ergänzen, solange sie leer ist oder aus dem alten Link stammt
+    if (!quelle.trim() || quelle === quelleAusLink(link)) setQuelle(quelleAusLink(wert));
+    setLink(wert);
+    setGeladen(false);
+  }
+
+  async function laden() {
+    if (!linkLaden) return;
+    if (!gueltigerLink) return setFehler("Das ist kein gültiger Link. Er sollte mit https:// beginnen.");
+    setFehler(null);
+    setLaedt(true);
+    try {
+      const g = await linkLaden(gueltigerLink.href);
+      setTitel(g.titel);
+      setQuelle(g.quelle);
+      setAutorIn(g.autorIn);
+      setDatum(g.datum);
+      setInhalt(g.inhalt);
+      setGeladen(true);
+    } catch (e) {
+      setFehler((e as Error).message);
+    } finally {
+      setLaedt(false);
+    }
+  }
 
   function speichern() {
     if (!titel.trim()) return setFehler("Bitte gib den Titel des Artikels an.");
@@ -73,6 +107,7 @@ function ArtikelEinfuegen() {
       autorIn: autorIn.trim(),
       datum: datum.trim(),
       inhalt: inhalt.trim(),
+      link: gueltigerLink?.href,
       istUebungstext: false,
       textNiveau: null,
     });
@@ -81,6 +116,50 @@ function ArtikelEinfuegen() {
 
   return (
     <Karte className="space-y-4">
+      <div className="space-y-3 rounded-lg border border-linie bg-papier p-4">
+        <Feld
+          label="Link zum Artikel (optional)"
+          hilfe={
+            linkLaden
+              ? "Link einfügen und „Artikel laden“ tippen – Titel, Quelle, Autor:in, Datum und Text werden automatisch ausgefüllt."
+              : "Öffne den Artikel, markiere den Text und kopiere ihn unten in das Feld „Artikeltext“. Die Quelle wird aus dem Link ergänzt."
+          }
+        >
+          <input
+            type="url"
+            inputMode="url"
+            className={EINGABE}
+            value={link}
+            onChange={(e) => linkAendern(e.target.value)}
+            placeholder="https://www.derstandard.at/story/…"
+          />
+        </Feld>
+        {gueltigerLink && (
+          <div className="flex flex-wrap items-center gap-2">
+            {linkLaden &&
+              (laedt ? (
+                <Laden text="Der Artikel wird geladen …" />
+              ) : (
+                <Knopf onClick={laden}>Artikel laden</Knopf>
+              ))}
+            <a
+              href={gueltigerLink.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center rounded-lg px-1 text-sm font-medium text-akzent underline-offset-2 hover:underline"
+            >
+              Artikel öffnen ↗
+            </a>
+          </div>
+        )}
+        {geladen && (
+          <Hinweis art="gut">
+            Der Artikel wurde geladen. Bitte kurz prüfen: Stimmen die Angaben? Steht im Text
+            etwas, das nicht zum Artikel gehört (z. B. Werbung, Bildunterschriften)? Dann einfach
+            löschen.
+          </Hinweis>
+        )}
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <Feld label="Titel *">

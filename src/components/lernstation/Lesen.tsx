@@ -29,6 +29,18 @@ export function Lesen({ a, weiter }: { a: Artikel; weiter: () => void }) {
             </div>
           ))}
         </dl>
+        {a.link && (
+          <p className="-mt-2 mb-5 text-sm">
+            <a
+              href={a.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-akzent underline-offset-2 hover:underline"
+            >
+              Originalartikel öffnen ↗
+            </a>
+          </p>
+        )}
         {a.istUebungstext && (
           <Hinweis art="warn" className="mb-5">
             Dies ist ein <strong>fiktiver Übungstext</strong>, von einer KI geschrieben

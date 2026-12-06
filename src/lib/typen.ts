@@ -48,6 +48,7 @@ export interface Artikel {
   quelle: string;
   autorIn: string;
   datum: string; // so wie eingegeben, z. B. "3. Jänner 2026"
+  link?: string; // Internetadresse des Originalartikels (falls angegeben)
   inhalt: string;
   istUebungstext: boolean;
   textNiveau: Niveau | null; // nur bei Übungstexten

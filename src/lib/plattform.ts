@@ -5,6 +5,16 @@
  * Diese Fassung: normale Web-App. (Die Claude-Seite ersetzt diese Datei.)
  */
 
+import { kiAnfrage } from "./ki";
+import type { GeladenerArtikel } from "./quellen";
+
+/**
+ * Lädt einen Artikel über einen Link (über den eigenen Server).
+ * In der Claude-Seite nicht möglich (dort `null`).
+ */
+export const linkLaden: ((link: string) => Promise<GeladenerArtikel>) | null = (link) =>
+  kiAnfrage<GeladenerArtikel>("link", { link });
+
 /** Bietet eine Textdatei zum Herunterladen an. */
 export async function dateiAnbieten(
   dateiname: string,
